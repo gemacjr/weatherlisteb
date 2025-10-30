@@ -1,0 +1,100 @@
+# Weather API GraphQL Schema
+
+# Main query type
+type Query {
+    # Get weather for a single city
+    weather(city: String!, units: String = "metric"): Weather
+
+    # Get weather for multiple cities (batched query)
+    weatherBatch(cities: [String!]!, units: String = "metric"): [Weather]!
+
+    # Get weather by coordinates
+    weatherByCoordinates(lat: Float!, lon: Float!, units: String = "metric"): Weather
+
+    # Get weather for multiple coordinate pairs (batched query)
+    weatherBatchByCoordinates(coordinates: [CoordinateInput!]!, units: String = "metric"): [Weather]!
+}
+
+# Input type for coordinate batching
+input CoordinateInput {
+    lat: Float!
+    lon: Float!
+}
+
+# Weather response type
+type Weather {
+    id: ID
+    name: String
+    coord: Coordinates
+    weather: [WeatherCondition]
+    base: String
+    main: MainWeather
+    visibility: Int
+    wind: Wind
+    clouds: Clouds
+    rain: Rain
+    dt: Long
+    sys: SystemInfo
+    timezone: Int
+    cod: Int
+
+    # Metadata
+    cachedAt: String
+    source: String
+}
+
+# Coordinates type
+type Coordinates {
+    lon: Float
+    lat: Float
+}
+
+# Weather condition type
+type WeatherCondition {
+    id: Int
+    main: String
+    description: String
+    icon: String
+}
+
+# Main weather data type
+type MainWeather {
+    temp: Float
+    feelsLike: Float
+    tempMin: Float
+    tempMax: Float
+    pressure: Int
+    humidity: Int
+    seaLevel: Int
+    grndLevel: Int
+}
+
+# Wind information type
+type Wind {
+    speed: Float
+    deg: Int
+    gust: Float
+}
+
+# Cloud information type
+type Clouds {
+    all: Int
+}
+
+# Rain information type
+type Rain {
+    oneHour: Float
+    threeHours: Float
+}
+
+# System information type
+type SystemInfo {
+    type: Int
+    id: ID
+    country: String
+    sunrise: Long
+    sunset: Long
+}
+
+# Custom scalar for Long values
+scalar Long

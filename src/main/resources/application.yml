@@ -1,0 +1,88 @@
+spring:
+  application:
+    name: scorelistweb
+
+  # Redis Configuration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 100
+          max-idle: 50
+          min-idle: 10
+          max-wait: 5000ms
+
+  # WebFlux Configuration
+  webflux:
+    base-path: /
+
+  # Jackson Configuration
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+# Weather API Configuration
+weather:
+  api:
+    base-url: ${WEATHER_API_BASE_URL:https://api.openweathermap.org/data/2.5}
+    key: ${WEATHER_API_KEY}
+
+# Resilience4j Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      weatherApi:
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true
+
+  ratelimiter:
+    instances:
+      weatherApi:
+        limit-refresh-period: 1s
+        limit-for-period: 60
+        timeout-duration: 5s
+        register-health-indicator: true
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers,ratelimiters
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8080}
+  netty:
+    connection-timeout: 5s
+    idle-timeout: 60s
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.weather.scorelistweb: DEBUG
+    org.springframework.data.redis: DEBUG
+    io.github.resilience4j: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

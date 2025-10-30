@@ -1,0 +1,10 @@
+query weather($city: String!, $units: String) {
+    weather(city: $city, units: $units) {
+        name
+        source
+        main {
+            temp
+            humidity
+        }
+    }
+}
