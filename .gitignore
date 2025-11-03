@@ -28,5 +28,3 @@ application-local.yml
 target/
 bin/
 
-CLAUDE.md
-.claude/

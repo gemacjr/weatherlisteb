@@ -1,5 +1,7 @@
 package com.weather.scorelistweb.service;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.weather.scorelistweb.client.OpenWeatherMapClient;
 import com.weather.scorelistweb.dto.WeatherRequest;
 import com.weather.scorelistweb.dto.WeatherResponse;
@@ -34,12 +36,17 @@ class WeatherServiceTest {
 
     private MeterRegistry meterRegistry;
 
+    private Cache<String, WeatherResponse> l1Cache;
+
     private WeatherService weatherService;
 
     @BeforeEach
     void setUp() {
         meterRegistry = new SimpleMeterRegistry();
-        weatherService = new WeatherService(weatherClient, redisTemplate, meterRegistry);
+        l1Cache = Caffeine.newBuilder()
+                .maximumSize(100)
+                .build();
+        weatherService = new WeatherService(weatherClient, redisTemplate, meterRegistry, l1Cache);
         when(redisTemplate.opsForValue()).thenReturn(valueOperations);
     }
 
